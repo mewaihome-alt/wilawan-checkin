@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wilawan Home — Check-in</title>
+<style>
+  :root {
+    --green: #2D7D52;
+    --green-light: #E8F5EE;
+    --green-dark: #1B5236;
+    --text: #1A1A1A;
+    --text-muted: #6B7280;
+    --border: #D1D5DB;
+    --bg: #F9FAFB;
+    --white: #FFFFFF;
+    --error: #DC2626;
+    --error-bg: #FEF2F2;
+    --warning: #D97706;
+    --warning-bg: #FFFBEB;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 3px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans Thai', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    background: var(--green);
+    color: white;
+    padding: 24px 20px 20px;
+    text-align: center;
+  }
+  .header-logo {
+    font-size: 13px;
+    opacity: .75;
+    letter-spacing: .5px;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+  .header-title { font-size: 22px; font-weight: 700; margin-bottom: 2px; }
+  .header-sub { font-size: 14px; opacity: .8; }
+
+  /* ===== LANG TOGGLE ===== */
+  .lang-bar {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 20px;
+    background: white;
+    border-bottom: 1px solid var(--border);
+  }
+  .lang-btn {
+    padding: 6px 18px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: white;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all .15s;
+  }
+  .lang-btn.active {
+    border-color: var(--green);
+    background: var(--green-light);
+    color: var(--green-dark);
+    font-weight: 600;
+  }
+
+  /* ===== STEPS ===== */
+  .steps {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 20px 10px;
+    gap: 0;
+  }
+  .step-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .step-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    background: var(--border);
+    color: var(--text-muted);
+    transition: all .2s;
+  }
+  .step-circle.active { background: var(--green); color: white; }
+  .step-circle.done { background: var(--green-dark); color: white; }
+  .step-label { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+  .step-label.active { color: var(--green-dark); font-weight: 600; }
+  .step-line {
+    flex: 1;
+    height: 2px;
+    background: var(--border);
+    margin: 0 8px;
+    margin-bottom: 16px;
+    max-width: 60px;
+    transition: background .2s;
+  }
+  .step-line.done { background: var(--green); }
+
+  /* ===== CARD ===== */
+  .card {
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin: 12px 16px;
+    padding: 24px 20px;
+    display: none;
+  }
+  .card.active { display: block; }
+
+  .card-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .card-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+
+  /* ===== FORM ===== */
+  .field { margin-bottom: 16px; }
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  label span { font-weight: 400; color: var(--text-muted); font-size: 12px; }
+  input[type=text] {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    color: var(--text);
+    outline: none;
+    transition: border-color .15s;
+    font-family: inherit;
+  }
+  input[type=text]:focus { border-color: var(--green); }
+  input[type=text]::placeholder { color: #9CA3AF; }
+
+  /* ===== FILE UPLOAD ===== */
+  .upload-area {
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 32px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all .15s;
+    background: var(--bg);
+    position: relative;
+  }
+  .upload-area:hover, .upload-area.dragover {
+    border-color: var(--green);
+    background: var(--green-light);
+  }
+  .upload-area input[type=file] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+  .upload-icon { font-size: 36px; margin-bottom: 8px; }
+  .upload-text { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .upload-hint { font-size: 12px; color: var(--text-muted); }
+
+  .preview-wrap {
+    position: relative;
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-top: 12px;
+    display: none;
+  }
+  .preview-wrap img {
+    width: 100%;
+    max-height: 220px;
+    object-fit: cover;
+    display: block;
+  }
+  .preview-remove {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(0,0,0,.55);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ===== ALERT BOXES ===== */
+  .alert {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .alert.error { background: var(--error-bg); color: var(--error); border: 1px solid #FECACA; }
+  .alert.warning { background: var(--warning-bg); color: var(--warning); border: 1px solid #FDE68A; }
+  .alert.show { display: block; }
+
+  /* ===== BOOKING CONFIRM BANNER ===== */
+  .confirm-banner {
+    background: var(--green-light);
+    border: 1.5px solid #A7D9BC;
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    display: none;
+  }
+  .confirm-banner.show { display: block; }
+  .confirm-banner-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: var(--green-dark);
+    margin-bottom: 6px;
+  }
+  .confirm-name { font-size: 17px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .confirm-dates { font-size: 13px; color: var(--text-muted); }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    width: 100%;
+    padding: 15px;
+    border-radius: var(--radius-sm);
+    border: none;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .15s;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-primary { background: var(--green); color: white; }
+  .btn-primary:hover { background: var(--green-dark); }
+  .btn-primary:disabled { opacity: .55; cursor: not-allowed; }
+  .btn-secondary {
+    background: white;
+    color: var(--text);
+    border: 1.5px solid var(--border);
+    margin-top: 10px;
+  }
+
+  /* ===== SPINNER ===== */
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2.5px solid rgba(255,255,255,.4);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    display: none;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ===== SUCCESS SCREEN ===== */
+  .success-card {
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin: 12px 16px;
+    padding: 32px 20px;
+    text-align: center;
+    display: none;
+  }
+  .success-card.active { display: block; }
+  .success-icon { font-size: 56px; margin-bottom: 12px; }
+  .success-title { font-size: 22px; font-weight: 800; color: var(--green-dark); margin-bottom: 6px; }
+  .success-sub { font-size: 14px; color: var(--text-muted); margin-bottom: 24px; }
+
+  .room-box {
+    background: var(--green-light);
+    border: 2px solid #A7D9BC;
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .room-label { font-size: 12px; font-weight: 700; color: var(--green-dark); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; }
+  .room-number { font-size: 48px; font-weight: 900; color: var(--green-dark); line-height: 1; margin-bottom: 16px; }
+  .room-divider { height: 1px; background: #A7D9BC; margin-bottom: 14px; }
+  .keycode-label { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+  .keycode-number { font-size: 32px; font-weight: 800; letter-spacing: 6px; color: var(--text); }
+
+  .guest-name-success { font-size: 15px; color: var(--text-muted); margin-bottom: 24px; }
+  .guest-name-success strong { color: var(--text); }
+
+  /* ===== HELP SECTION ===== */
+  .help-section {
+    margin: 0 16px 0;
+    padding: 16px 20px;
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .help-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .help-btns { display: flex; gap: 10px; }
+  .help-btn {
+    flex: 1;
+    padding: 12px 10px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border);
+    background: white;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    color: var(--text);
+    text-decoration: none;
+    transition: all .15s;
+  }
+  .help-btn:hover { border-color: var(--green); background: var(--green-light); }
+  .help-btn-icon { font-size: 22px; }
+  .help-btn-label { font-size: 11px; color: var(--text-muted); }
+
+  /* ===== ROOM PICKER ===== */
+  .room-pick-card {
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 16px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: all .15s;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: white;
+  }
+  .room-pick-card:hover, .room-pick-card:active {
+    border-color: var(--green);
+    background: var(--green-light);
+  }
+  .room-pick-num {
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--green-dark);
+    min-width: 56px;
+    text-align: center;
+  }
+  .room-pick-info { flex: 1; }
+  .room-pick-name { font-size: 15px; font-weight: 700; color: var(--text); }
+  .room-pick-dates { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .room-pick-arrow { font-size: 20px; color: var(--text-muted); }
+
+  /* ===== FOOTER ===== */
+  .footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== CONFIG (แก้ตรงนี้) ===== -->
+<script>
+const CONFIG = {
+  API_URL: 'https://script.google.com/macros/s/AKfycbz-exRmN-jpu5C4VIb6WA9xLINta2WXCsnjUqUvgghQuQ5H924A0-X2v6Q4v5ZNuO9Q/exec',
+  WHATSAPP_NUMBER: '66812345678',     // ← เบอร์ WhatsApp (ไม่ต้องใส่ +)
+  LINE_ID: 'wilawanhome',            // ← LINE ID
+  PROPERTY_NAME: 'Wilawan Home',
+};
+</script>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-logo" id="txt-property">Wilawan Home</div>
+  <div class="header-title" id="txt-checkin-title">เช็คอิน</div>
+  <div class="header-sub" id="txt-checkin-sub">ยินดีต้อนรับสู่ Koh Samui</div>
+</div>
+
+<!-- Language Toggle -->
+<div class="lang-bar">
+  <button class="lang-btn active" onclick="setLang('th')">🇹🇭 ภาษาไทย</button>
+  <button class="lang-btn" onclick="setLang('en')">🇬🇧 English</button>
+</div>
+
+<!-- Steps -->
+<div class="steps" id="steps-bar">
+  <div class="step-item">
+    <div class="step-circle active" id="step1-circle">1</div>
+    <div class="step-label active" id="step1-label">ค้นหาการจอง</div>
+  </div>
+  <div class="step-line" id="line1"></div>
+  <div class="step-item">
+    <div class="step-circle" id="step2-circle">2</div>
+    <div class="step-label" id="step2-label">อัปโหลดพาสปอร์ต</div>
+  </div>
+  <div class="step-line" id="line2"></div>
+  <div class="step-item">
+    <div class="step-circle" id="step3-circle">3</div>
+    <div class="step-label" id="step3-label">รับรหัสห้อง</div>
+  </div>
+</div>
+
+<!-- ===== STEP 1: ค้นหาการจอง ===== -->
+<div class="card active" id="card1">
+  <div class="card-title" id="s1-title">ค้นหาการจองของคุณ</div>
+  <div class="card-sub" id="s1-sub">กรอกชื่อ หรือ เลข Ref และวันที่เช็คอิน</div>
+
+  <div class="alert error" id="s1-error"></div>
+
+  <div class="confirm-banner" id="confirm-banner">
+    <div class="confirm-banner-label" id="txt-found">พบการจอง</div>
+    <div class="confirm-name" id="confirm-name">—</div>
+    <div class="confirm-dates" id="confirm-dates">—</div>
+  </div>
+
+  <div class="field">
+    <label for="inp-name" id="lbl-name">ชื่อที่ใช้จอง หรือ เลขอ้างอิง</label>
+    <input type="text" id="inp-name" placeholder="เช่น สมชาย ใจดี หรือ BDC-123">
+  </div>
+
+  <div class="field">
+    <label for="inp-checkin" id="lbl-checkin">วันที่เช็คอิน</label>
+    <input type="date" id="inp-checkin" style="letter-spacing:1px">
+  </div>
+
+  <button class="btn btn-primary" id="btn-search" onclick="doSearch()">
+    <span id="btn-search-text">ค้นหา</span>
+    <div class="spinner" id="spin1"></div>
+  </button>
+</div>
+
+<!-- ===== STEP 1b: เลือกห้อง (เมื่อพบ 2 ห้อง) ===== -->
+<div class="card" id="card-pick">
+  <div class="card-title" id="pick-title">เลือกห้องที่ต้องการเช็คอิน</div>
+  <div class="card-sub" id="pick-sub">พบการจอง 2 ห้อง กรุณาเลือกห้องของคุณ</div>
+  <div id="room-picker-list"></div>
+  <button class="btn btn-secondary" onclick="goStep(1); document.getElementById('card-pick').classList.remove('active');" style="margin-top:4px" id="btn-back-pick">← กลับ</button>
+</div>
+
+<!-- ===== STEP 2: อัปโหลดพาสปอร์ต ===== -->
+<div class="card" id="card2">
+  <div class="card-title" id="s2-title">อัปโหลดรูปพาสปอร์ต</div>
+  <div class="card-sub" id="s2-sub">ถ่ายรูปหรือเลือกรูปพาสปอร์ตหน้าข้อมูล (หน้าที่มีรูปถ่าย)</div>
+
+  <div class="alert error" id="s2-error"></div>
+
+  <div class="upload-area" id="upload-area">
+    <input type="file" id="passport-file" accept="image/*" capture="environment" onchange="onFileChange(this)">
+    <div class="upload-icon">📷</div>
+    <div class="upload-text" id="txt-upload">ถ่ายรูปหรือเลือกไฟล์</div>
+    <div class="upload-hint" id="txt-upload-hint">JPG, PNG — ไม่เกิน 10MB</div>
+  </div>
+
+  <div class="preview-wrap" id="preview-wrap">
+    <img id="preview-img" src="" alt="passport preview">
+    <button class="preview-remove" onclick="removeFile()" title="ลบรูป">✕</button>
+  </div>
+
+  <button class="btn btn-primary" id="btn-upload" onclick="doUpload()" style="margin-top:16px" disabled>
+    <span id="btn-upload-text">ยืนยันและเช็คอิน</span>
+    <div class="spinner" id="spin2"></div>
+  </button>
+  <button class="btn btn-secondary" onclick="goStep(1)" id="btn-back2">← กลับ</button>
+</div>
+
+<!-- ===== STEP 3: สำเร็จ ===== -->
+<div class="success-card" id="card3">
+  <div class="success-icon">✅</div>
+  <div class="success-title" id="s3-title">เช็คอินสำเร็จ!</div>
+  <div class="success-sub" id="s3-sub">ยินดีต้อนรับ</div>
+  <div class="guest-name-success" id="s3-name"></div>
+
+  <div class="room-box">
+    <div class="room-label" id="lbl-room">หมายเลขห้อง</div>
+    <div class="room-number" id="result-room">—</div>
+    <div class="room-divider"></div>
+    <div class="keycode-label" id="lbl-keycode">รหัสกล่องกุญแจ</div>
+    <div class="keycode-number" id="result-keycode">—</div>
+  </div>
+
+  <div class="card-sub" id="s3-hint" style="font-size:13px;margin-bottom:20px">กล่องกุญแจอยู่หน้าห้อง ใช้รหัสด้านบนเปิด แล้วรับกุญแจได้เลย</div>
+
+  <button class="btn btn-secondary" onclick="goHome()" id="btn-home">🏠 กลับหน้าแรก</button>
+</div>
+
+<!-- Help -->
+<div class="help-section" id="help-section">
+  <div class="help-title" id="txt-need-help">ต้องการความช่วยเหลือ?</div>
+  <div class="help-btns">
+    <a class="help-btn" id="btn-wa" href="#" onclick="openWhatsApp(event)">
+      <span class="help-btn-icon">💬</span>
+      <span>WhatsApp</span>
+      <span class="help-btn-label" id="wa-label">แชทกับเจ้าของ</span>
+    </a>
+    <a class="help-btn" id="btn-line" href="#" onclick="openLINE(event)">
+      <span class="help-btn-icon">🟢</span>
+      <span>LINE</span>
+      <span class="help-btn-label" id="line-label">แชทกับเจ้าของ</span>
+    </a>
+  </div>
+</div>
+
+<div class="footer">
+  <span id="txt-footer">© Wilawan Home, Koh Samui</span>
+</div>
+
+<script>
+// ===== LANG =====
+let LANG = 'th';
+let booking = null;      // ข้อมูลการจองที่เลือก
+let bookingList = [];    // ทุก row ที่พบ (อาจมี 2 ห้อง)
+
+const TEXT = {
+  th: {
+    'txt-checkin-title': 'เช็คอิน',
+    'txt-checkin-sub': 'ยินดีต้อนรับสู่ เกาะสมุย',
+    's1-title': 'ค้นหาการจองของคุณ',
+    's1-sub': 'กรอกชื่อ หรือ เลข Ref และวันที่เช็คอิน',
+    'lbl-name': 'ชื่อที่ใช้จอง หรือ เลขอ้างอิง',
+    'lbl-checkin': 'วันที่เช็คอิน',
+    'txt-found': 'พบการจอง',
+    'btn-search-text': 'ค้นหา',
+    's2-title': 'อัปโหลดรูปพาสปอร์ต',
+    's2-sub': 'ถ่ายรูปหรือเลือกรูปพาสปอร์ตหน้าข้อมูล (หน้าที่มีรูปถ่าย)',
+    'txt-upload': 'ถ่ายรูปหรือเลือกไฟล์',
+    'txt-upload-hint': 'JPG, PNG — ไม่เกิน 10MB',
+    'btn-upload-text': 'ยืนยันและเช็คอิน',
+    'btn-back2': '← กลับ',
+    's3-title': 'เช็คอินสำเร็จ!',
+    's3-sub': 'ยินดีต้อนรับ',
+    'lbl-room': 'หมายเลขห้อง',
+    'lbl-keycode': 'รหัสกล่องกุญแจ',
+    's3-hint': 'กล่องกุญแจอยู่หน้าห้อง ใช้รหัสด้านบนเปิด แล้วรับกุญแจได้เลย',
+    'txt-need-help': 'ต้องการความช่วยเหลือ?',
+    'wa-label': 'แชทกับเจ้าของ',
+    'line-label': 'แชทกับเจ้าของ',
+    'step1-label': 'ค้นหาการจอง',
+    'step2-label': 'อัปโหลดพาสปอร์ต',
+    'step3-label': 'รับรหัสห้อง',
+    'txt-footer': '© Wilawan Home, Koh Samui',
+    // errors
+    'err-empty': 'กรุณากรอกชื่อและวันที่เช็คอิน',
+    'err-notfound': 'ไม่พบการจอง กรุณาตรวจสอบชื่อและวันที่เช็คอินอีกครั้ง',
+    'err-network': 'เชื่อมต่อไม่ได้ กรุณาลองใหม่อีกครั้ง',
+    'err-nofile': 'กรุณาเลือกรูปพาสปอร์ตก่อน',
+    'err-filesize': 'ไฟล์ใหญ่เกินไป ไม่เกิน 10MB',
+  },
+  en: {
+    'txt-checkin-title': 'Check-in',
+    'txt-checkin-sub': 'Welcome to Koh Samui',
+    's1-title': 'Find Your Booking',
+    's1-sub': 'Enter your name or booking reference, and check-in date',
+    'lbl-name': 'Full name or booking reference',
+    'lbl-checkin': 'Check-in date',
+    'txt-found': 'Booking found',
+    'btn-search-text': 'Search',
+    's2-title': 'Upload Passport Photo',
+    's2-sub': 'Take or select a photo of your passport data page (the page with your photo)',
+    'txt-upload': 'Take photo or choose file',
+    'txt-upload-hint': 'JPG, PNG — max 10MB',
+    'btn-upload-text': 'Confirm & Check-in',
+    'btn-back2': '← Back',
+    's3-title': 'Check-in Complete!',
+    's3-sub': 'Welcome',
+    'lbl-room': 'Room Number',
+    'lbl-keycode': 'Key Box Code',
+    's3-hint': 'Your key box is at the room door. Use the code above to open it.',
+    'txt-need-help': 'Need help?',
+    'wa-label': 'Chat with host',
+    'line-label': 'Chat with host',
+    'step1-label': 'Find Booking',
+    'step2-label': 'Passport',
+    'step3-label': 'Get Room Key',
+    'txt-footer': '© Wilawan Home, Koh Samui',
+    'err-empty': 'Please enter your name and check-in date',
+    'err-notfound': 'Booking not found. Please check your name and check-in date.',
+    'err-network': 'Connection error. Please try again.',
+    'err-nofile': 'Please select a passport photo first',
+    'err-filesize': 'File too large. Max 10MB.',
+  }
+};
+
+function setLang(lang) {
+  LANG = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.lang-btn')[lang === 'th' ? 0 : 1].classList.add('active');
+  const t = TEXT[lang];
+  for (const [id, val] of Object.entries(t)) {
+    const el = document.getElementById(id);
+    if (el && !id.startsWith('err-')) el.textContent = val;
+  }
+  // placeholders
+  document.getElementById('inp-name').placeholder = lang === 'th'
+    ? 'เช่น สมชาย ใจดี หรือ BDC-123' : 'e.g. James Wilson or BDC-123';
+  // date input ไม่มี placeholder
+  document.getElementById('btn-back2').textContent = t['btn-back2'];
+  document.getElementById('btn-home').textContent = lang === 'th' ? '🏠 กลับหน้าแรก' : '🏠 Back to Start';
+}
+
+function t(key) { return TEXT[LANG][key] || key; }
+
+// ===== STEP NAV =====
+function goStep(n) {
+  document.getElementById('card-pick')?.classList.remove('active');
+  [1,2,3].forEach(i => {
+    document.getElementById(`card${i}`)?.classList.remove('active');
+    document.getElementById(`step${i}-circle`)?.classList.remove('active','done');
+    document.getElementById(`step${i}-label`)?.classList.remove('active');
+  });
+  for (let i = 1; i < n; i++) {
+    document.getElementById(`step${i}-circle`).classList.add('done');
+    if (i < 3) document.getElementById(`line${i}`).classList.add('done');
+  }
+  document.getElementById(`step${n}-circle`).classList.add('active');
+  document.getElementById(`step${n}-label`).classList.add('active');
+  if (n <= 2) document.getElementById(`card${n}`)?.classList.add('active');
+  if (n === 3) document.getElementById('card3').classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ===== MOCK DATA (ลบออกเมื่อเชื่อม Apps Script) =====
+const MOCK = [
+  { id: 'BK001', name: 'สมชาย ใจดี', booking_ref: '11111', checkin: '2026-11-26', checkout: '2026-11-28', room: '201', keycode: '5839' },
+  { id: 'BK002', name: 'สมชาย ใจดี', booking_ref: '11111', checkin: '2026-11-26', checkout: '2026-11-28', room: '301', keycode: '4521' },
+  { id: 'BK003', name: 'James Wilson', booking_ref: 'BDC-662233445', checkin: '2026-11-26', checkout: '2026-11-30', room: '204', keycode: '7214' },
+];
+
+function normalizeDate(str) {
+  if (!str) return '';
+  str = str.trim();
+  // date input ส่งมาเป็น YYYY-MM-DD อยู่แล้ว
+  if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+  // fallback: dd/mm/yyyy หรือ dd/mm/yy
+  const parts = str.split('/');
+  if (parts.length === 3) {
+    let yr = parts[2];
+    if (yr.length === 2) yr = '20' + yr;
+    return `${yr}-${parts[1].padStart(2,'0')}-${parts[0].padStart(2,'0')}`;
+  }
+  return str;
+}
+
+function mockSearch(q, checkin) {
+  q = q.trim().toLowerCase();
+  const ciNorm = normalizeDate(checkin);
+  return MOCK.filter(b => {
+    const matchQ = b.booking_ref.toLowerCase() === q || b.name.toLowerCase().includes(q);
+    return matchQ && b.checkin === ciNorm;
+  });
+}
+
+// ===== SEARCH =====
+async function doSearch() {
+  const name    = document.getElementById('inp-name').value.trim();
+  const checkin = document.getElementById('inp-checkin').value.trim();
+  const errEl   = document.getElementById('s1-error');
+  errEl.classList.remove('show');
+  document.getElementById('confirm-banner').classList.remove('show');
+
+  if (!name || !checkin) { errEl.textContent = t('err-empty'); errEl.classList.add('show'); return; }
+
+  setLoading('btn-search', 'spin1', 'btn-search-text', true);
+
+  try {
+    let found = null;
+
+    if (CONFIG.API_URL) {
+      const url = `${CONFIG.API_URL}?action=search&q=${encodeURIComponent(name)}&checkin=${encodeURIComponent(checkin)}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      // API คืน array หรือ object เดียวก็ได้
+      if (Array.isArray(data)) found = data;
+      else if (data.bookings) found = data.bookings;
+      else if (data.booking) found = data.booking;
+      else if (data.ok === false) found = [];
+    } else {
+      // MOCK mode
+      await delay(800);
+      found = mockSearch(name, checkin);
+    }
+
+    // ทำให้ found เป็น array เสมอ
+    const results = Array.isArray(found) ? found : (found ? [found] : []);
+
+    if (results.length === 0) {
+      errEl.textContent = t('err-notfound');
+      errEl.classList.add('show');
+    } else if (results.length === 1) {
+      // ห้องเดียว → ไป step 2 เลย
+      booking = results[0];
+      document.getElementById('confirm-name').textContent = booking.name;
+      document.getElementById('confirm-dates').textContent =
+        `${formatDate(booking.checkin)} → ${formatDate(booking.checkout)}`;
+      document.getElementById('confirm-banner').classList.add('show');
+      await delay(700);
+      goStep(2);
+    } else {
+      // หลายห้อง → แสดงการ์ดเลือก
+      bookingList = results;
+      showRoomPicker(results);
+    }
+  } catch(e) {
+    errEl.textContent = t('err-network');
+    errEl.classList.add('show');
+  } finally {
+    setLoading('btn-search', 'spin1', 'btn-search-text', false);
+  }
+}
+
+// ===== ROOM PICKER =====
+function showRoomPicker(results) {
+  // ซ่อน card1 แสดง card-pick
+  document.getElementById('card1').classList.remove('active');
+  document.getElementById('card-pick').classList.add('active');
+
+  // อัพเดต step bar — ไม่เปลี่ยน step เพราะยังอยู่ step 1
+  const list = document.getElementById('room-picker-list');
+  list.innerHTML = '';
+  results.forEach((b, idx) => {
+    const div = document.createElement('div');
+    div.className = 'room-pick-card';
+    div.onclick = () => selectRoom(b);
+    div.innerHTML = `
+      <div class="room-pick-num">${b.room || '?'}</div>
+      <div class="room-pick-info">
+        <div class="room-pick-name">${b.name}</div>
+        <div class="room-pick-dates">
+          ${LANG === 'th' ? 'เข้า' : 'Check-in'} ${formatDate(b.checkin)} →
+          ${LANG === 'th' ? 'ออก' : 'Check-out'} ${formatDate(b.checkout)}
+        </div>
+      </div>
+      <div class="room-pick-arrow">›</div>
+    `;
+    list.appendChild(div);
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function selectRoom(b) {
+  booking = b;
+  document.getElementById('card-pick').classList.remove('active');
+  goStep(2);
+}
+
+// ===== FILE UPLOAD =====
+function onFileChange(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (file.size > 10 * 1024 * 1024) {
+    document.getElementById('s2-error').textContent = t('err-filesize');
+    document.getElementById('s2-error').classList.add('show');
+    return;
+  }
+  document.getElementById('s2-error').classList.remove('show');
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('preview-img').src = e.target.result;
+    document.getElementById('preview-wrap').style.display = 'block';
+    document.getElementById('upload-area').style.display = 'none';
+    document.getElementById('btn-upload').disabled = false;
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeFile() {
+  document.getElementById('passport-file').value = '';
+  document.getElementById('preview-wrap').style.display = 'none';
+  document.getElementById('upload-area').style.display = 'block';
+  document.getElementById('btn-upload').disabled = true;
+}
+
+// resize รูปก่อนส่ง (ลดขนาด base64 ให้ fit ใน GET URL)
+function resizeImage(file, maxW, maxH, quality) {
+  return new Promise(resolve => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      let w = img.width, h = img.height;
+      if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+      if (h > maxH) { w = Math.round(w * maxH / h); h = maxH; }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL('image/jpeg', quality).split(',')[1]);
+    };
+    img.src = url;
+  });
+}
+
+// ===== CHECK-IN =====
+async function doUpload() {
+  if (!booking) return;
+  const file = document.getElementById('passport-file').files[0];
+  const errEl = document.getElementById('s2-error');
+  errEl.classList.remove('show');
+
+  if (!file) { errEl.textContent = t('err-nofile'); errEl.classList.add('show'); return; }
+
+  setLoading('btn-upload', 'spin2', 'btn-upload-text', true);
+
+  try {
+    if (CONFIG.API_URL) {
+      // Step 1: checkin ก่อน (GET เร็ว ไม่ติด CORS) → ได้ห้อง/รหัส
+      const checkinParams = new URLSearchParams({
+        action:      'checkin',
+        id:          booking.id || '',
+        booking_ref: booking.booking_ref || '',
+      });
+      const res = await fetch(`${CONFIG.API_URL}?${checkinParams.toString()}`);
+      const data = await res.json();
+      if (data.ok === false) throw new Error(data.message || 'Error');
+      if (data.room)    booking.room    = data.room;
+      if (data.keycode) booking.keycode = data.keycode;
+
+      // Step 2: อัพรูปพาสปอร์ต (resize ก่อน → POST JSON ผ่าน no-cors)
+      try {
+        const base64 = await resizeImage(file, 1200, 1200, 0.75);
+        const body = JSON.stringify({
+          action:          'checkin',
+          id:              booking.id || '',
+          booking_ref:     booking.booking_ref || '',
+          passport_base64: base64,
+          passport_name:   `${booking.booking_ref}_passport.jpg`,
+        });
+        fetch(CONFIG.API_URL, { method: 'POST', body, mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain' } }).catch(() => {});
+      } catch (_) {}
+
+    } else {
+      // MOCK mode
+      await delay(1200);
+    }
+
+    // แสดงผลลัพธ์
+    document.getElementById('result-room').textContent = booking.room;
+    document.getElementById('result-keycode').textContent = booking.keycode;
+    document.getElementById('s3-name').innerHTML =
+      `<strong>${booking.name}</strong>`;
+    goStep(3);
+
+  } catch(e) {
+    errEl.textContent = t('err-network');
+    errEl.classList.add('show');
+  } finally {
+    setLoading('btn-upload', 'spin2', 'btn-upload-text', false);
+  }
+}
+
+// ===== HELP BUTTONS =====
+function openWhatsApp(e) {
+  e.preventDefault();
+  const msg = encodeURIComponent(
+    LANG === 'th'
+      ? `สวัสดีครับ ต้องการความช่วยเหลือในการเช็คอิน`
+      : `Hello, I need help with my check-in at ${CONFIG.PROPERTY_NAME}`
+  );
+  window.open(`https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${msg}`, '_blank');
+}
+
+function openLINE(e) {
+  e.preventDefault();
+  window.open(`https://line.me/ti/p/~${CONFIG.LINE_ID}`, '_blank');
+}
+
+// ===== UTILS =====
+function setLoading(btnId, spinId, textId, loading) {
+  document.getElementById(btnId).disabled = loading;
+  document.getElementById(spinId).style.display = loading ? 'block' : 'none';
+  document.getElementById(textId).style.opacity = loading ? '0' : '1';
+}
+
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function formatDate(str) {
+  if (!str) return str;
+  const d = new Date(str);
+  return d.toLocaleDateString(LANG === 'th' ? 'th-TH' : 'en-GB', {
+    day: 'numeric', month: 'short', year: 'numeric'
+  });
+}
+
+function toBase64(file) {
+  return new Promise((res, rej) => {
+    const reader = new FileReader();
+    reader.onload = e => res(e.target.result.split(',')[1]);
+    reader.onerror = rej;
+    reader.readAsDataURL(file);
+  });
+}
+
+// ===== HOME =====
+function goHome() {
+  booking = null;
+  bookingList = [];
+  document.getElementById('inp-name').value = '';
+  document.getElementById('inp-checkin').value = '';
+  document.getElementById('s1-error').classList.remove('show');
+  document.getElementById('confirm-banner').classList.remove('show');
+  document.getElementById('card-pick').classList.remove('active');
+  removeFile();
+  goStep(1);
+}
+
+// Enter key search
+document.getElementById('inp-name').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('inp-checkin').focus();
+});
+document.getElementById('inp-checkin').addEventListener('change', () => {
+  document.getElementById('btn-search').focus();
+});
+
+// Drag & drop
+const ua = document.getElementById('upload-area');
+ua.addEventListener('dragover', e => { e.preventDefault(); ua.classList.add('dragover'); });
+ua.addEventListener('dragleave', () => ua.classList.remove('dragover'));
+ua.addEventListener('drop', e => {
+  e.preventDefault();
+  ua.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file) {
+    document.getElementById('passport-file').files = e.dataTransfer.files;
+    onFileChange(document.getElementById('passport-file'));
+  }
+});
+
+// Set property name from config
+document.getElementById('txt-property').textContent = CONFIG.PROPERTY_NAME;
+</script>
+</body>
+</html>
